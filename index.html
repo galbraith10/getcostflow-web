@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CostFlow — Real-Time Food & Liquor Cost Tracking</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green: #00A86B;
+    --green-d: #008F5A;
+    --ink: #0D1117;
+    --mid: #6B7280;
+    --light: #F4F7F4;
+    --rule: #E2E8E4;
+    --white: #fff;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; color: var(--ink); background: var(--white); overflow-x: hidden; }
+
+  /* NAV */
+  nav { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 0 48px; height: 62px; background: rgba(255,255,255,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--rule); }
+  .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.04em; text-decoration: none; }
+  .logo .cost { color: var(--ink); }
+  .logo .flow { color: var(--green); }
+  .nav-btn { background: var(--green); color: #fff; font-size: 13px; font-weight: 700; padding: 9px 20px; border-radius: 8px; text-decoration: none; transition: background .2s; }
+  .nav-btn:hover { background: var(--green-d); }
+
+  /* HERO */
+  .hero { min-height: 92vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 24px 60px; background: var(--ink); text-align: center; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(0,168,107,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,168,107,0.05) 1px, transparent 1px); background-size: 48px 48px; pointer-events: none; }
+  .hero::after { content: ''; position: absolute; top: -80px; left: 50%; transform: translateX(-50%); width: 500px; height: 500px; background: radial-gradient(circle, rgba(0,168,107,0.1) 0%, transparent 70%); pointer-events: none; }
+  .eyebrow { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--green); margin-bottom: 22px; position: relative; z-index: 1; }
+  .hero h1 { font-size: clamp(34px, 5.5vw, 64px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.07; color: #fff; max-width: 760px; position: relative; z-index: 1; }
+  .hero h1 em { font-style: normal; color: var(--green); }
+  .hero-sub { margin-top: 22px; font-size: clamp(14px, 1.8vw, 17px); color: rgba(255,255,255,0.52); max-width: 520px; line-height: 1.75; position: relative; z-index: 1; }
+  .hero-actions { margin-top: 36px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; position: relative; z-index: 1; }
+  .btn-primary { background: var(--green); color: #fff; font-size: 14px; font-weight: 700; padding: 13px 26px; border-radius: 10px; text-decoration: none; transition: all .2s; }
+  .btn-primary:hover { background: var(--green-d); transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: rgba(255,255,255,0.55); font-size: 13px; font-weight: 500; padding: 13px 20px; border-radius: 10px; text-decoration: none; border: 1px solid rgba(255,255,255,0.12); transition: all .2s; }
+  .btn-ghost:hover { border-color: rgba(255,255,255,.3); color: #fff; }
+  .proof-pill { margin-top: 44px; display: inline-flex; align-items: center; gap: 9px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 100px; padding: 7px 16px 7px 10px; font-size: 12px; color: rgba(255,255,255,0.44); position: relative; z-index: 1; }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 2s ease infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.82)} }
+
+  /* SECTIONS */
+  section { padding: 90px 24px; }
+  .section-inner { max-width: 960px; margin: 0 auto; }
+  .sec-eyebrow { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--green); margin-bottom: 14px; }
+  .sec-title { font-size: clamp(26px, 3.8vw, 42px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; }
+  .sec-title em { font-style: normal; color: var(--green); }
+  .sec-body { margin-top: 16px; font-size: 15px; color: var(--mid); line-height: 1.75; max-width: 520px; }
+
+  /* PROBLEM */
+  .problem { background: var(--light); text-align: center; }
+  .problem .sec-body { margin-left: auto; margin-right: auto; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 48px; text-align: left; }
+  .card { background: var(--white); border-radius: 14px; padding: 26px; border: 1px solid var(--rule); }
+  .card h3 { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+  .card p { font-size: 13px; color: var(--mid); line-height: 1.65; }
+
+  /* HOW */
+  .how { background: var(--white); text-align: center; }
+  .how .sec-body { margin-left: auto; margin-right: auto; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 28px; margin-top: 48px; }
+  .step { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .step-num { width: 50px; height: 50px; border-radius: 50%; background: var(--ink); color: var(--green); font-family: 'DM Mono', monospace; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .step h3 { font-size: 14px; font-weight: 700; }
+  .step p { font-size: 13px; color: var(--mid); line-height: 1.65; max-width: 210px; }
+
+  /* DEMO */
+  .demo { background: var(--ink); text-align: center; position: relative; overflow: hidden; }
+  .demo::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(0,168,107,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,168,107,0.03) 1px, transparent 1px); background-size: 48px 48px; }
+  .demo .sec-title { color: #fff; }
+  .demo .sec-body { color: rgba(255,255,255,0.42); margin-left: auto; margin-right: auto; }
+  .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 48px; text-align: left; position: relative; z-index: 1; }
+  .demo-card { background: #1A2235; border-radius: 16px; border: 1px solid rgba(255,255,255,0.08); padding: 26px; }
+  .demo-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.28); margin-bottom: 18px; }
+  .voice-row { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(0,168,107,0.28); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+  .mic-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .voice-text { font-size: 13px; color: rgba(255,255,255,.75); font-style: italic; }
+  .voice-text strong { color: #fff; font-style: normal; }
+  .parsed { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; background: rgba(0,168,107,0.08); border: 1px solid rgba(0,168,107,0.18); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+  .parsed-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.12em; color: var(--green); text-transform: uppercase; display: block; margin-bottom: 3px; }
+  .parsed-val { font-size: 13px; font-weight: 600; color: #fff; }
+  .posted { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--green); }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 14px; color: #fff; }
+  .stat-row:last-child { border-bottom: none; font-weight: 600; }
+  .stat-label { color: rgba(255,255,255,.45); font-weight: 400; }
+  .stat-green { color: var(--green); }
+  .perp-note { margin-top: 14px; font-size: 12px; color: rgba(255,255,255,0.28); line-height: 1.6; font-family: 'DM Mono', monospace; }
+
+  /* FEATURES */
+  .features { background: var(--light); text-align: center; }
+  .features .sec-body { margin-left: auto; margin-right: auto; }
+  .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 48px; text-align: left; }
+  .feat-card { background: var(--white); border-radius: 14px; padding: 24px; border: 1px solid var(--rule); display: flex; gap: 16px; align-items: flex-start; }
+  .feat-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--ink); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; }
+  .feat-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .feat-card p { font-size: 13px; color: var(--mid); line-height: 1.65; }
+
+  /* CTA */
+  .cta { background: var(--ink); text-align: center; position: relative; overflow: hidden; }
+  .cta::after { content: ''; position: absolute; bottom: -80px; left: 50%; transform: translateX(-50%); width: 480px; height: 480px; background: radial-gradient(circle, rgba(0,168,107,0.09) 0%, transparent 70%); pointer-events: none; }
+  .cta .sec-title { color: #fff; position: relative; z-index: 1; }
+  .cta .sec-body { color: rgba(255,255,255,.42); margin-left: auto; margin-right: auto; position: relative; z-index: 1; }
+  .email-form { margin-top: 36px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; position: relative; z-index: 1; }
+  .email-input { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 13px 18px; font-size: 14px; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; width: 270px; outline: none; transition: border-color .2s; }
+  .email-input::placeholder { color: rgba(255,255,255,.3); }
+  .email-input:focus { border-color: var(--green); }
+  .submit-btn { background: var(--green); color: #fff; border: none; border-radius: 10px; padding: 13px 22px; font-size: 14px; font-weight: 700; font-family: 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all .2s; }
+  .submit-btn:hover { background: var(--green-d); transform: translateY(-1px); }
+  .form-note { margin-top: 12px; font-size: 11px; color: rgba(255,255,255,.22); font-family: 'DM Mono', monospace; letter-spacing: .05em; position: relative; z-index: 1; }
+  .success-msg { background: rgba(0,168,107,0.15); border: 1px solid rgba(0,168,107,0.3); border-radius: 10px; padding: 14px 26px; color: var(--green); font-weight: 600; font-size: 14px; display: none; position: relative; z-index: 1; }
+
+  /* FOOTER */
+  footer { background: #080C12; padding: 26px 48px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; border-top: 1px solid rgba(255,255,255,0.06); }
+  .footer-logo { font-size: 16px; font-weight: 800; letter-spacing: -0.04em; text-decoration: none; }
+  .footer-logo .cost { color: rgba(255,255,255,0.65); }
+  .footer-logo .flow { color: var(--green); }
+  .footer-mid { font-size: 11px; color: rgba(255,255,255,.2); font-family: 'DM Mono', monospace; }
+  .footer-kll { font-size: 10px; color: rgba(255,255,255,.15); font-family: 'DM Mono', monospace; letter-spacing: .08em; }
+
+  @media (max-width: 720px) {
+    nav { padding: 0 20px; }
+    footer { padding: 24px 20px; flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo"><span class="cost">Cost</span><span class="flow">Flow</span></a>
+  <a href="#interest" class="nav-btn">Express Interest</a>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow">Early Access · Restaurant Cost Intelligence</div>
+  <h1>Your invoices are scattered.<br>Your costs are <em>invisible.</em></h1>
+  <p class="hero-sub">Vendors drop invoices on the bar. They get lost, filed away, forgotten. By the time bills come due, you have zero visibility into what you're actually spending — and your margins are already eroding.</p>
+  <div class="hero-actions">
+    <a href="#interest" class="btn-primary">Express Interest →</a>
+    <a href="#how" class="btn-ghost">See how it works</a>
+  </div>
+  <div class="proof-pill">
+    <div class="pulse"></div>
+    Early access · Limited availability · Built for restaurant operators
+  </div>
+</section>
+
+<section class="problem">
+  <div class="section-inner">
+    <div class="sec-eyebrow">The Problem</div>
+    <h2 class="sec-title">Vendors drop invoices. Bills come due.<br>You have <em>no idea</em> where you stand.</h2>
+    <p class="sec-body">Most operators run blind between the time product arrives and the time payment is due. That gap is costing you margin every single day.</p>
+    <div class="card-grid">
+      <div class="card">
+        <h3>Invoices everywhere</h3>
+        <p>On the bar. In the office. Stuffed in a drawer. Never logged until the bill arrives weeks later.</p>
+      </div>
+      <div class="card">
+        <h3>No real-time visibility</h3>
+        <p>You can't see how today's spend impacts your margins until weeks later. Too late to do anything about it.</p>
+      </div>
+      <div class="card">
+        <h3>Margins erode unnoticed</h3>
+        <p>Without perpetual spend tracking against daily sales, you don't know if today was profitable until it isn't.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="section-inner">
+    <div class="sec-eyebrow">How It Works</div>
+    <h2 class="sec-title">Three steps. Ten seconds. Done.</h2>
+    <p class="sec-body">CostFlow makes invoice capture so fast there's no excuse not to do it every time.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <h3>Speak your invoice</h3>
+        <p>Open the app, tap the mic, say the vendor and amount. Date defaults to today unless you specify otherwise.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <h3>It posts instantly</h3>
+        <p>Auto-categorized as food or liquor by vendor. Logged to your perpetual cost capture history immediately.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <h3>See your margins now</h3>
+        <p>Dashboard updates in real time — food cost, liquor cost, and margin against today's sales. Right now.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="demo">
+  <div class="section-inner">
+    <div class="sec-eyebrow" style="color:var(--green)">Voice Capture</div>
+    <h2 class="sec-title">As fast as you can say it.</h2>
+    <p class="sec-body">No typing. No manual entry. No lost receipts. Just speak.</p>
+    <div class="demo-grid">
+      <div class="demo-card">
+        <div class="demo-label">Invoice capture</div>
+        <div class="voice-row">
+          <div class="mic-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
+              <rect x="9" y="3" width="6" height="11" rx="3"/>
+              <path d="M5 10a7 7 0 0 0 14 0"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+              <line x1="9" y1="22" x2="15" y2="22"/>
+            </svg>
+          </div>
+          <div class="voice-text">"<strong>US Foods</strong>, <strong>four hundred twelve dollars</strong>"</div>
+        </div>
+        <div class="parsed">
+          <div><span class="parsed-label">Vendor</span><span class="parsed-val">US Foods</span></div>
+          <div><span class="parsed-label">Amount</span><span class="parsed-val">$412.00</span></div>
+          <div><span class="parsed-label">Date</span><span class="parsed-val">Today</span></div>
+        </div>
+        <div class="posted">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#00A86B" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Posted to food costs · Dashboard updated
+        </div>
+      </div>
+      <div class="demo-card">
+        <div class="demo-label">Today's spend visibility</div>
+        <div class="stat-row"><span class="stat-label">Food cost</span><span>$740</span></div>
+        <div class="stat-row"><span class="stat-label">Liquor cost</span><span>$156</span></div>
+        <div class="stat-row"><span class="stat-label">Total sales</span><span class="stat-green">$4,200</span></div>
+        <div class="stat-row"><span>Combined cost %</span><span class="stat-green">21.3%</span></div>
+        <p class="perp-note">Perpetual cost capture — not period-end COGS.<br>Real spend visibility as invoices arrive.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="section-inner">
+    <div class="sec-eyebrow">Features</div>
+    <h2 class="sec-title">Everything you need.<br>Nothing you don't.</h2>
+    <p class="sec-body">Built for restaurant managers who are on their feet, moving fast, phone in hand.</p>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-icon">🎙️</div>
+        <div><h3>Voice-first capture</h3><p>Vendor, amount, date — spoken and logged in under ten seconds. No keyboard required.</p></div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📊</div>
+        <div><h3>Perpetual spend visibility</h3><p>Rolling real-time cost capture as invoices arrive. Not period-end COGS — live spend tracking against daily sales.</p></div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📈</div>
+        <div><h3>Cost vs. sales dashboard</h3><p>See food and liquor cost percentages update in real time against your daily sales the moment an invoice is logged.</p></div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🍺</div>
+        <div><h3>Auto food / liquor split</h3><p>Vendors are pre-categorized. US Foods posts to food. Your liquor rep posts to liquor. Fully automatic.</p></div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📅</div>
+        <div><h3>Flexible date entry</h3><p>Defaults to today, or just say "two days ago." CostFlow figures out the date so you don't have to think about it.</p></div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔎</div>
+        <div><h3>Multi-period reporting</h3><p>Today, 7-day, 30-day, month-to-date. Slice your spend data however you need to spot trends before they become problems.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta" id="interest">
+  <div class="section-inner">
+    <h2 class="sec-title">Know where you stand.<br><em>Today.</em></h2>
+    <p class="sec-body">CostFlow is in early access. Express your interest and we'll reach out when we're ready to bring you on.</p>
+    <div class="email-form" id="form-wrap">
+      <input type="email" class="email-input" id="email-input" placeholder="your@email.com" />
+      <button class="submit-btn" onclick="
+        var v = document.getElementById('email-input').value;
+        if(v && v.includes('@')) {
+          document.getElementById('form-wrap').style.display='none';
+          document.getElementById('success-msg').style.display='inline-flex';
+        }
+      ">Express Interest</button>
+    </div>
+    <div class="success-msg" id="success-msg">✓ You're on the list. We'll be in touch.</div>
+    <p class="form-note">No commitment. No spam. Just a heads up when you're in.</p>
+  </div>
+</section>
+
+<footer>
+  <a href="#" class="footer-logo"><span class="cost">Cost</span><span class="flow">Flow</span></a>
+  <span class="footer-mid">© 2026 CostFlow · getcostflow.com</span>
+  <span class="footer-kll">A KeyLogic Labs Product</span>
+</footer>
+
+</body>
+</html>
