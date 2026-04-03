@@ -280,6 +280,7 @@
       <button class="submit-btn" onclick="
         var v = document.getElementById('email-input').value;
         if(v && v.includes('@')) {
+          window.location.href='mailto:info@getcostflow.com?subject=CostFlow Early Access&body=I\'m interested in CostFlow. My email is: ' + encodeURIComponent(v);
           document.getElementById('form-wrap').style.display='none';
           document.getElementById('success-msg').style.display='inline-flex';
         }
@@ -292,7 +293,7 @@
 
 <footer>
   <a href="#" class="footer-logo"><span class="cost">Cost</span><span class="flow">Flow</span></a>
-  <span class="footer-mid">© 2026 CostFlow · getcostflow.com</span>
+  <span class="footer-mid">© 2026 CostFlow · <a href="mailto:info@getcostflow.com" style="color:inherit;text-decoration:none;">info@getcostflow.com</a></span>
   <span class="footer-kll">A KeyLogic Labs Product</span>
 </footer>
 
